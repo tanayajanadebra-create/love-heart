@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Special Birthday Wish 🎉</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-family: Georgia, serif;
+  }
+  #stage {
+    position: relative;
+    width: min(750px, 100vw);
+    height: min(750px, 100vh);
+    overflow: hidden;
+    background: #000;
+  }
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  #text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    white-space: pre-wrap;
+    padding: 25px;
+    pointer-events: none;
+  }
+  .glow {
+    text-shadow: 0 0 6px currentColor, 0 0 16px currentColor;
+  }
+  .hey { font: bold italic 32px Georgia, serif; color: #ffb6c1; }
+  .special { font: bold 26px "Comic Sans MS", cursive; color: #ffd700; }
+  .hbd { font: bold 30px Georgia, serif; color: #ff69b4; }
+  .ily { font: bold italic 24px "Times New Roman", serif; color: #ff69b4; }
+  .smile { font: bold 16px "Comic Sans MS", cursive; color: #e0ffff; }
+  .final { font: bold 20px Georgia, serif; color: #ffd700; }
+  .heartWord {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    font: bold 8px Courier, monospace;
+    color: #ff69b4;
+    text-shadow: 0 0 5px #ff69b4;
+  }
+  .hidden { display: none !important; }
+
+  @media (max-width: 600px) {
+    .hey { font-size: 28px; }
+    .special { font-size: 22px; }
+    .hbd { font-size: 25px; }
+    .ily { font-size: 21px; }
+    .smile { font-size: 14px; }
+    .final { font-size: 17px; }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="glitter"></canvas>
+  <div id="heartLayer"></div>
+  <div id="text"></div>
+</div>
+
+<script>
+const stage = document.getElementById("stage");
+const text = document.getElementById("text");
+const glitter = document.getElementById("glitter");
+const ctx = glitter.getContext("2d");
+const heartLayer = document.getElementById("heartLayer");
+
+let W, H, particles = [], glitterTimer;
+
+function resize() {
+  W = stage.clientWidth;
+  H = stage.clientHeight;
+  glitter.width = W;
+  glitter.height = H;
+}
+window.addEventListener("resize", resize);
+resize();
+
+function clearAll() {
+  text.className = "";
+  text.innerHTML = "";
+  heartLayer.innerHTML = "";
+  particles = [];
+  ctx.clearRect(0, 0, W, H);
+}
+
+function drawGlitter(count = 20) {
+  particles = [];
+  const colors = ["#FFFFFF", "#FFD700", "#FFB6C1", "#E0FFFF", "#FF69B4"];
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: 1 + Math.random() * 2.5,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      phase: Math.random() * Math.PI * 2
+    });
+  }
+}
+
+function animateGlitter() {
+  ctx.clearRect(0, 0, W, H);
+  const now = performance.now() / 300;
+  for (const p of particles) {
+    const a = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(now + p.phase));
+    ctx.globalAlpha = a;
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y - p.r * 2);
+    ctx.lineTo(p.x + p.r * .65, p.y);
+    ctx.lineTo(p.x, p.y + p.r * 2);
+    ctx.lineTo(p.x - p.r * .65, p.y);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(animateGlitter);
+}
+animateGlitter();
+
+function typewriter(str, cls, delay, glitterCount = 0) {
+  return new Promise(resolve => {
+    text.className = cls;
+    let i = 0;
+    if (glitterCount) drawGlitter(glitterCount);
+    const timer = setInterval(() => {
+      text.textContent = str.slice(0, i++);
+      if (i > str.length) {
+        clearInterval(timer);
+        resolve();
+      }
+    }, delay * 1000);
+  });
+}
+
+function wait(ms) {
+  return new Promise(r => setTimeout(r, ms));
+}
+
+async function show() {
+  // STEP 1
+  clearAll();
+  text.className = "hey";
+  text.textContent = "Hey 👋";
+  await wait(1500);
+
+  // STEP 2
+  clearAll();
+  await typewriter("Today is a special day…", "special glow", 0.12, 15);
+  await wait(1500);
+
+  // STEP 3
+  clearAll();
+  drawGlitter(25);
+  text.className = "hbd glow";
+  text.textContent = "🎉 Happy Birthday! 🎉";
+  await wait(1800);
+
+  // STEP 4
+  clearAll();
+  const scale = Math.min(W, H) / 47;
+  const points = 85;
+  for (let i = 0; i < points; i++) {
+    const a = i * Math.PI * 2 / points;
+    const x = 16 * Math.pow(Math.sin(a), 3) * scale;
+    const y = (13*Math.cos(a) - 5*Math.cos(2*a) - 2*Math.cos(3*a) - Math.cos(4*a)) * scale;
+    const el = document.createElement("span");
+    el.className = "heartWord";
+    el.textContent = "I love you";
+    el.style.left = (W/2 + x) + "px";
+    el.style.top = (H/2 - y) + "px";
+    heartLayer.appendChild(el);
+    await wait(40);
+  }
+  await wait(500);
+
+  // STEP 5
+  heartLayer.innerHTML = "";
+  await typewriter("I LOVE YOU ❤️", "ily glow", 0.15);
+  await wait(1800);
+
+  // STEP 6
+  clearAll();
+  await typewriter("May your smile always stay the same ❤️", "smile glow", 0.08, 15);
+  await wait(1800);
+
+  // STEP 7
+  clearAll();
+  await typewriter("🎁 Once again, Happy Birthday! 🎁", "final glow", 0.1, 15);
+}
+
+show();
+</script>
+</body>
+</html>
